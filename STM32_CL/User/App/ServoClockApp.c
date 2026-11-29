@@ -68,8 +68,7 @@ void Clock_Run(void){  //舵机运行状态
 	USART2_Cycle_Read();
 	if (CommandMode == COMMANDPARSE_ADJUST_PWM ) AppMode = APP_MODE_CALIBRATE_ON;  //进入校准模式
 	else if (CommandMode == COMMANDPARSE_OFF) 	  Clock_Off();		  				//关闭时钟
-	else if (TimeValid) {  															//展示时间
-		TimeValid = 0;
+	else if (GetTime_Update()) {  //展示时间
 		Show_Time();
 	}
 	

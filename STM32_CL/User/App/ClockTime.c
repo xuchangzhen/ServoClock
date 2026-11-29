@@ -5,6 +5,9 @@ DisplayMode_t DisplayMode = DISPLAY_YEAR;
 static ClockTime_t LastTime;
 uint8_t TimeValid = 0;
 
+uint8_t Current_Time[TIME_LENTH];  //当前时间
+uint8_t Clock_Time[TIME_LENTH];    //时钟实际显示时间
+
 //判断位数是否为数字
 static uint8_t is_digit(uint8_t c) {
 	if (c >= '0' && c <= '9') return 1;
@@ -13,6 +16,9 @@ static uint8_t is_digit(uint8_t c) {
 
 //校验时钟数据
 uint8_t ClockTime_Parse(const char* Data) {
+	if (strcmp((char*)Current_Time, (char*)Clock_Time) == 0) return 0;  //时间未更新
+	strcpy((char*)Current_Time, (char*)Clock_Time);
+	
 	uint8_t Second, Minite, Hour, Mon, Day;
 	uint16_t Year;
 	
@@ -64,6 +70,13 @@ void ClockTime_Valid(const char* Data){
 	TimeValid = ClockTime_Parse(TimeData + 1);
 	
 }     				
+
+uint8_t GetTime_Update(void) { ////获取时间更新信息
+	ClockTime_Valid((char*)Clock_Time);
+	uint8_t Flag = TimeValid;
+	TimeValid = 0;
+	return Flag;
+}                   
 
 //返回 分秒
 uint8_t Get_MinAndSec(ClockTime_t* Time) {

@@ -82,6 +82,13 @@ void CommandParse_USART2(const char* CommandBuffer) {  //USART2
 	}
 }
 
+void USART2_SaveData(const uint8_t* Data, USART2_Cycle_Length_t Length) {  //时间数据实时更新，不写入缓冲区
+	if (strncmp((char*)Data + 1, "TIME:", 5) == 0) {
+		strncpy((char*)Clock_Time, (char*)Data + 1, Length - 2);
+	}else {
+		USART2_Cycle_Write((uint8_t*)Data, Length + 1);  //数据写入到缓冲区
+	}
+}  
 
 USART2_Cycle_Length_t USART2_CycleRemain_Get() {  //获取缓冲区剩余长度
     USART2_Cycle_Length_t Length = 0;
@@ -99,7 +106,7 @@ uint8_t USART2_Cycle_Empty(void) {  //判断缓冲区是否为空
     return USART2_CycleRemain_Get() == USART2_CycleSize - 1;
 }
 
-void USART2_Cycle_Write(uint8_t* Data, USART2_Cycle_Length_t Length) {  //将数据写入缓冲区
+void USART2_Cycle_Write(const uint8_t* Data, USART2_Cycle_Length_t Length) {  //将数据写入缓冲区
     USART2_Cycle_Length_t RemainLength = USART2_CycleRemain_Get();  //查询缓冲区剩余空间
     if (RemainLength < Length) return ;  //剩余空间不足
     else {
